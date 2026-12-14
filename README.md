@@ -1,7 +1,7 @@
 # 🌐 ZBedRockBlock
 
 Blocks **Bedrock** players (identified by a **name prefix**) from joining a **backend Paper** server behind Velocity.  
-No Floodgate hooks; purely name-prefix based. Built for **Paper 1.21.x** on **Java 21**.
+ZBedRockBlock checks the name Paper receives from the proxy. It doesn't need Floodgate.
 
 ## What it does (and doesn’t) do
 
@@ -15,8 +15,11 @@ No Floodgate hooks; purely name-prefix based. Built for **Paper 1.21.x** on **Ja
 ---
 
 ## Requirements
-- Paper (1.21+)  
-- Java 21+
+
+| Paper | Java |
+|---|---|
+| 1.21.x | 21 |
+| 26.1.1, 26.1.2, 26.2, 26.3 | 25 |
 
 ---
 
@@ -117,10 +120,8 @@ Example approach:
 
 ## Compatibility
 
-- **Server:** Paper **1.21.x** (including 1.21.10)
-- **Java:** 21
-- **Proxy:** Works fine behind Velocity. No Velocity/Waterfall helper plugin required.
-- **Other plugins:** Plays nicely with virtually everything; it only reads config and listens for `PlayerLoginEvent`.
+- **Paper:** The same JAR runs on the versions listed under [Requirements](#requirements).
+- **Velocity:** Install ZBedRockBlock on the backend. The proxy doesn't need a companion plugin.
 
 ---
 
