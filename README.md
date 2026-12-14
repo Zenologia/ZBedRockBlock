@@ -42,6 +42,10 @@ ZBedRockBlock checks the name Paper receives from the proxy. It doesn't need Flo
 
 ## Configuration (`config.yml`)
 
+Keep your existing `config.yml` when updating. On startup and on `/zbedrockblock reload`, ZBedRockBlock adds missing settings and messages, including `messages.reload-failed` and `messages.test-offline`. It keeps your prefix, kick message and other settings.
+
+To restore the default offline preview, delete just `test-offline` under `messages` and reload. Setting it to `""` keeps it blank.
+
 ```yaml
 enabled: true
 
