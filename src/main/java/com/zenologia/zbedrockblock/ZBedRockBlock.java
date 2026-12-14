@@ -10,6 +10,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public final class ZBedRockBlock extends JavaPlugin {
 
@@ -20,7 +24,10 @@ public final class ZBedRockBlock extends JavaPlugin {
     public void onEnable() {
         instance = this;
         saveDefaultConfig();
-        cfg = readConfig(getConfig());
+        if (!reloadLocalConfig()) {
+            // Keep the normal Bukkit startup fallback for an unreadable file.
+            cfg = readConfig(getConfig());
+        }
 
         Bukkit.getPluginManager().registerEvents(new LoginBlockListener(this), this);
 
@@ -40,16 +47,51 @@ public final class ZBedRockBlock extends JavaPlugin {
     }
 
     public boolean reloadLocalConfig() {
-        // JavaPlugin.reloadConfig() falls back to defaults on a YAML error.
-        YamlConfiguration next = new YamlConfiguration();
-        try {
-            next.load(new File(getDataFolder(), "config.yml"));
+        try (Reader defaults = getTextResource("config.yml")) {
+            if (defaults == null) {
+                throw new IOException("Bundled config.yml is missing");
+            }
+            File file = new File(getDataFolder(), "config.yml");
+            cfg = readConfig(loadSettings(file, defaults));
+            return true;
         } catch (IOException | InvalidConfigurationException e) {
-            getLogger().warning("Keeping the previous settings. Could not load config.yml: " + e.getMessage());
+            getLogger().warning("Could not load config.yml: " + e.getMessage());
             return false;
         }
-        cfg = readConfig(next);
-        return true;
+    }
+
+    static YamlConfiguration loadSettings(File file, Reader defaults) throws IOException, InvalidConfigurationException {
+        YamlConfiguration installed = new YamlConfiguration();
+        installed.load(file);
+        YamlConfiguration bundled = new YamlConfiguration();
+        bundled.load(defaults);
+
+        boolean changed = false;
+        for (String key : bundled.getKeys(true)) {
+            if (bundled.isConfigurationSection(key)) {
+                if (installed.contains(key) && !installed.isConfigurationSection(key)) {
+                    throw new InvalidConfigurationException("Expected a section at " + key);
+                }
+                continue;
+            }
+            if (!installed.contains(key)) {
+                installed.set(key, bundled.get(key));
+                installed.setComments(key, bundled.getComments(key));
+                installed.setInlineComments(key, bundled.getInlineComments(key));
+                changed = true;
+            }
+        }
+        if (changed) {
+            Path target = file.toPath();
+            Path temp = Files.createTempFile(target.getParent(), "config.yml.", ".tmp");
+            try {
+                installed.save(temp.toFile());
+                Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                Files.deleteIfExists(temp);
+            }
+        }
+        return installed;
     }
 
     private Config readConfig(ConfigurationSection config) {
