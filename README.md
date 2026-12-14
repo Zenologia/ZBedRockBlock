@@ -72,6 +72,7 @@ messages:
   `kick-message: "<red><bold>No Bedrock accounts on this server.</bold></red>"`
 - **Legacy example:**  
   `kick-message: "&c&lNo Bedrock accounts on this server."`
+- **Mixing both:** `kick-message: "<bold>&cNo Bedrock accounts on this server.</bold>"`
 
 > **YAML gotcha:** Keep MiniMessage tags **inside** the quotes.  
 > ✅ `"<red>text</red>"`  
