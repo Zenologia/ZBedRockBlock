@@ -77,7 +77,9 @@ public final class Commands implements TabExecutor {
             return partial(Arrays.asList("reload", "test"), args[0]);
         }
         if (args.length == 2 && "test".equalsIgnoreCase(args[0])) {
-            return List.of("BedrockSteve", "._Example");
+            String prefix = plugin.cfg().prefix;
+            if (prefix.isEmpty()) return List.of();
+            return partial(List.of(prefix + "Steve", prefix + "Example"), args[1]);
         }
         return List.of();
     }
