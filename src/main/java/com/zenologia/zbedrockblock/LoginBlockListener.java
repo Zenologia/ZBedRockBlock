@@ -1,6 +1,7 @@
 package com.zenologia.zbedrockblock;
 
 import net.kyori.adventure.text.Component;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -16,33 +17,28 @@ public final class LoginBlockListener implements Listener {
         this.plugin = plugin;
     }
 
+    enum Decision { ALLOWED, BLOCKED, UNKNOWN_EXEMPTIONS }
+
+    static Decision check(ZBedRockBlock.Config cfg, String name, Player player) {
+        if (!cfg.enabled || cfg.prefix.isEmpty()
+                || !name.toLowerCase(Locale.ROOT).startsWith(cfg.prefix.toLowerCase(Locale.ROOT))) {
+            return Decision.ALLOWED;
+        }
+        if (player == null) return Decision.UNKNOWN_EXEMPTIONS;
+        if (player.hasPermission("zbedrockblock.bypass")) return Decision.ALLOWED;
+        if (!cfg.ignoreOps && player.isOp()) return Decision.ALLOWED;
+        return Decision.BLOCKED;
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onLogin(PlayerLoginEvent event) {
         final ZBedRockBlock.Config cfg = plugin.cfg();
-        if (!cfg.enabled) return;
-        if (event.getResult() != PlayerLoginEvent.Result.ALLOWED) return;
+        if (!cfg.enabled || event.getResult() != PlayerLoginEvent.Result.ALLOWED) return;
+        Player player = event.getPlayer();
+        Decision decision = check(cfg, player.getName(), player);
+        plugin.debug("Check " + player.getName() + " vs prefix '" + cfg.prefix + "': " + decision);
 
-        final var player = event.getPlayer();
-
-        // Bypass permission first
-        if (player.hasPermission("zbedrockblock.bypass")) {
-            plugin.debug("Bypass: " + player.getName());
-            return;
-        }
-
-        // If ignoreOps = false, treat ops as whitelisted
-        if (!cfg.ignoreOps && player.isOp()) {
-            plugin.debug("OP allowed by config: " + player.getName());
-            return;
-        }
-
-        final String nameLower = player.getName().toLowerCase(Locale.ROOT);
-        final String prefixLower = (cfg.prefix == null ? "" : cfg.prefix.toLowerCase(Locale.ROOT));
-
-        final boolean match = !prefixLower.isEmpty() && nameLower.startsWith(prefixLower);
-        plugin.debug("Check " + player.getName() + " vs prefix '" + cfg.prefix + "': " + match);
-
-        if (match) {
+        if (decision == Decision.BLOCKED) {
             Component msg = plugin.parse(cfg.kickMessage);
             event.disallow(PlayerLoginEvent.Result.KICK_OTHER, msg);
         }

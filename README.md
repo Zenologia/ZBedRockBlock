@@ -1,7 +1,7 @@
 # 🌐 ZBedRockBlock
 
 Blocks **Bedrock** players (identified by a **name prefix**) from joining a **backend Paper** server behind Velocity.  
-No Floodgate hooks; purely name-prefix based. Built for **Paper 1.21.x** on **Java 21**.
+ZBedRockBlock checks the name Paper receives from the proxy. It doesn't need Floodgate.
 
 ## What it does (and doesn’t) do
 
@@ -15,8 +15,11 @@ No Floodgate hooks; purely name-prefix based. Built for **Paper 1.21.x** on **Ja
 ---
 
 ## Requirements
-- Paper (1.21+)  
-- Java 21+
+
+| Paper | Java |
+|---|---|
+| 1.21.x | 21 |
+| 26.1.1, 26.1.2, 26.2, 26.3 | 25 |
 
 ---
 
@@ -39,6 +42,10 @@ No Floodgate hooks; purely name-prefix based. Built for **Paper 1.21.x** on **Ja
 
 ## Configuration (`config.yml`)
 
+Keep your existing `config.yml` when updating. On startup and on `/zbedrockblock reload`, ZBedRockBlock adds missing settings and messages, including `messages.reload-failed` and `messages.test-offline`. It keeps your prefix, kick message and other settings.
+
+To restore the default offline preview, delete just `test-offline` under `messages` and reload. Setting it to `""` keeps it blank.
+
 ```yaml
 enabled: true
 
@@ -56,11 +63,13 @@ debug: false
 
 messages:
   reload-success: "&aZBedRockBlock config reloaded."
+  reload-failed: "&cCould not load config.yml. Previous settings kept."
   no-permission: "&cYou don't have permission."
   usage-test: "&cUsage: /zbedrockblock test <name>"
   test-header: "&7Kick preview (as seen by player/proxy):"
   test-allowed: "&eTest for &f%name%&e: &aALLOWED"
   test-blocked: "&eTest for &f%name%&e: &cBLOCKED (would be kicked)"
+  test-offline: "&eTest for &f%name%&e: Prefix matches. Player is offline, so exemptions are unknown."
 ```
 
 ### Tips
@@ -70,6 +79,7 @@ messages:
   `kick-message: "<red><bold>No Bedrock accounts on this server.</bold></red>"`
 - **Legacy example:**  
   `kick-message: "&c&lNo Bedrock accounts on this server."`
+- **Mixing both:** `kick-message: "<bold>&cNo Bedrock accounts on this server.</bold>"`
 
 > **YAML gotcha:** Keep MiniMessage tags **inside** the quotes.  
 > ✅ `"<red>text</red>"`  
@@ -84,7 +94,9 @@ messages:
 | `/zbedrockblock reload` | Reloads the plugin configuration | `zbedrockblock.admin` |
 | `/zbedrockblock test <name>` | Shows whether a name would be blocked; previews the kick message | `zbedrockblock.admin` |
 
-**Tab-completion** is included.
+For online players, `test` checks the same exemptions as the login listener. If an offline name matches the prefix, you'll see the kick preview with a note that the player's exemptions are unknown.
+
+Anyone can see the command name. Only admins get subcommand suggestions or can run `reload` and `test`. Other players see `messages.no-permission`.
 
 ---
 
@@ -112,10 +124,8 @@ Example approach:
 
 ## Compatibility
 
-- **Server:** Paper **1.21.x** (including 1.21.10)
-- **Java:** 21
-- **Proxy:** Works fine behind Velocity. No Velocity/Waterfall helper plugin required.
-- **Other plugins:** Plays nicely with virtually everything; it only reads config and listens for `PlayerLoginEvent`.
+- **Paper:** The same JAR runs on the versions listed under [Requirements](#requirements).
+- **Velocity:** Install ZBedRockBlock on the backend. The proxy doesn't need a companion plugin.
 
 ---
 
@@ -141,7 +151,7 @@ Then `/zbedrockblock reload`.
 ## Troubleshooting
 
 - **YAML error on reload:**  
-  Most often a quoting issue in `kick-message`. Keep the entire message in quotes if you use `<tags>` or `&` codes.
+  The previous settings stay in effect. Check the console for the error, fix `config.yml` and run `/zbedrockblock reload` again.
 
 - **Players looping in queue:**  
   The queue plugin isn’t configured to drop them on this kick reason. Add a **keyword** from your kick message to the queue plugin’s “kick reasons” list (or equivalent).

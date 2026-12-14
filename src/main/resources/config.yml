@@ -25,8 +25,10 @@ debug: false
 
 messages:
   reload-success: "&aZBedRockBlock config reloaded."
+  reload-failed: "&cCould not load config.yml. Previous settings kept."
   no-permission: "&cYou don't have permission."
   usage-test: "&cUsage: /zbedrockblock test <name>"
   test-header: "&7Kick preview (as seen by player/proxy):"
   test-allowed: "&eTest for &f%name%&e: &aALLOWED"
   test-blocked: "&eTest for &f%name%&e: &cBLOCKED (would be kicked)"
+  test-offline: "&eTest for &f%name%&e: Prefix matches. Player is offline, so exemptions are unknown."

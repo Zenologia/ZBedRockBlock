@@ -3,7 +3,17 @@ package com.zenologia.zbedrockblock;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public final class ZBedRockBlock extends JavaPlugin {
 
@@ -14,7 +24,10 @@ public final class ZBedRockBlock extends JavaPlugin {
     public void onEnable() {
         instance = this;
         saveDefaultConfig();
-        reloadLocalConfig();
+        if (!reloadLocalConfig()) {
+            // Keep the normal Bukkit startup fallback for an unreadable file.
+            cfg = readConfig(getConfig());
+        }
 
         Bukkit.getPluginManager().registerEvents(new LoginBlockListener(this), this);
 
@@ -33,18 +46,64 @@ public final class ZBedRockBlock extends JavaPlugin {
         getLogger().info("ZBedRockBlock disabled.");
     }
 
-    public void reloadLocalConfig() {
-        reloadConfig();
-        this.cfg = new Config(
-                getConfig().getBoolean("enabled", true),
-                getConfig().getBoolean("ignore-ops", true),
-                getConfig().getString("bedrock-prefix", "."),
-                getConfig().getString("kick-message", "<red>Bedrock accounts aren’t allowed on this server.</red>"),
-                getConfig().getBoolean("debug", false),
-                getConfig().getConfigurationSection("messages") == null ? null : getConfig().getConfigurationSection("messages").getValues(false)
+    public boolean reloadLocalConfig() {
+        try (Reader defaults = getTextResource("config.yml")) {
+            if (defaults == null) {
+                throw new IOException("Bundled config.yml is missing");
+            }
+            File file = new File(getDataFolder(), "config.yml");
+            cfg = readConfig(loadSettings(file, defaults));
+            return true;
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().warning("Could not load config.yml: " + e.getMessage());
+            return false;
+        }
+    }
+
+    static YamlConfiguration loadSettings(File file, Reader defaults) throws IOException, InvalidConfigurationException {
+        YamlConfiguration installed = new YamlConfiguration();
+        installed.load(file);
+        YamlConfiguration bundled = new YamlConfiguration();
+        bundled.load(defaults);
+
+        boolean changed = false;
+        for (String key : bundled.getKeys(true)) {
+            if (bundled.isConfigurationSection(key)) {
+                if (installed.contains(key) && !installed.isConfigurationSection(key)) {
+                    throw new InvalidConfigurationException("Expected a section at " + key);
+                }
+                continue;
+            }
+            if (!installed.contains(key)) {
+                installed.set(key, bundled.get(key));
+                installed.setComments(key, bundled.getComments(key));
+                installed.setInlineComments(key, bundled.getInlineComments(key));
+                changed = true;
+            }
+        }
+        if (changed) {
+            Path target = file.toPath();
+            Path temp = Files.createTempFile(target.getParent(), "config.yml.", ".tmp");
+            try {
+                installed.save(temp.toFile());
+                Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                Files.deleteIfExists(temp);
+            }
+        }
+        return installed;
+    }
+
+    private Config readConfig(ConfigurationSection config) {
+        var messages = config.getConfigurationSection("messages");
+        return new Config(
+                config.getBoolean("enabled", true),
+                config.getBoolean("ignore-ops", true),
+                config.getString("bedrock-prefix", ".").trim(),
+                config.getString("kick-message", "<red>Bedrock accounts aren’t allowed on this server.</red>"),
+                config.getBoolean("debug", false),
+                messages == null ? null : messages.getValues(false)
         );
-        // normalize once
-        if (this.cfg.prefix != null) this.cfg.prefix = this.cfg.prefix.trim();
     }
 
     public Config cfg() { return cfg; }
@@ -64,7 +123,7 @@ public final class ZBedRockBlock extends JavaPlugin {
     public static final class Config {
         public final boolean enabled;
         public final boolean ignoreOps;
-        public String prefix;
+        public final String prefix;
         public final String kickMessage;
         public final boolean debug;
         public final java.util.Map<String, Object> messages;

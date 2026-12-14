@@ -31,8 +31,11 @@ public final class Commands implements TabExecutor {
 
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "reload" -> {
-                plugin.reloadLocalConfig();
-                sender.sendMessage(color(plugin.msg("reload-success", "&aZBedRockBlock config reloaded.")));
+                if (plugin.reloadLocalConfig()) {
+                    sender.sendMessage(color(plugin.msg("reload-success", "&aZBedRockBlock config reloaded.")));
+                } else {
+                    sender.sendMessage(color(plugin.msg("reload-failed", "&cCould not load config.yml. Previous settings kept.")));
+                }
                 return true;
             }
             case "test" -> {
@@ -42,17 +45,17 @@ public final class Commands implements TabExecutor {
                 }
                 String name = args[1];
                 var cfg = plugin.cfg();
-                boolean match = name.toLowerCase(Locale.ROOT)
-                        .startsWith((cfg.prefix == null ? "" : cfg.prefix.toLowerCase(Locale.ROOT)));
+                Player target = plugin.getServer().getPlayerExact(name);
+                var decision = LoginBlockListener.check(cfg, name, target);
+                String message = switch (decision) {
+                    case BLOCKED -> plugin.msg("test-blocked", "&eTest for &f%name%&e: &cBLOCKED (would be kicked)");
+                    case ALLOWED -> plugin.msg("test-allowed", "&eTest for &f%name%&e: &aALLOWED");
+                    case UNKNOWN_EXEMPTIONS -> plugin.msg("test-offline",
+                            "&eTest for &f%name%&e: Prefix matches. Player is offline, so exemptions are unknown.");
+                };
+                sender.sendMessage(color(message.replace("%name%", name)));
 
-                String key = match ? "test-blocked" : "test-allowed";
-                String def = match
-                        ? "&eTest for &f%name%&e: &cBLOCKED (would be kicked)"
-                        : "&eTest for &f%name%&e: &aALLOWED";
-
-                sender.sendMessage(color(plugin.msg(key, def).replace("%name%", name)));
-
-                if (match) {
+                if (decision != LoginBlockListener.Decision.ALLOWED) {
                     Component preview = plugin.parse(cfg.kickMessage);
                     sender.sendMessage(color(plugin.msg("test-header", "&7Kick preview (as seen by player/proxy):")));
                     if (sender instanceof Player p) p.sendMessage(preview);
@@ -74,7 +77,9 @@ public final class Commands implements TabExecutor {
             return partial(Arrays.asList("reload", "test"), args[0]);
         }
         if (args.length == 2 && "test".equalsIgnoreCase(args[0])) {
-            return List.of("BedrockSteve", "._Example");
+            String prefix = plugin.cfg().prefix;
+            if (prefix.isEmpty()) return List.of();
+            return partial(List.of(prefix + "Steve", prefix + "Example"), args[1]);
         }
         return List.of();
     }
