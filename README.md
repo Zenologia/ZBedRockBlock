@@ -62,6 +62,7 @@ messages:
   test-header: "&7Kick preview (as seen by player/proxy):"
   test-allowed: "&eTest for &f%name%&e: &aALLOWED"
   test-blocked: "&eTest for &f%name%&e: &cBLOCKED (would be kicked)"
+  test-offline: "&eTest for &f%name%&e: Prefix matches. Player is offline, so exemptions are unknown."
 ```
 
 ### Tips
@@ -84,6 +85,8 @@ messages:
 |---|---|---|
 | `/zbedrockblock reload` | Reloads the plugin configuration | `zbedrockblock.admin` |
 | `/zbedrockblock test <name>` | Shows whether a name would be blocked; previews the kick message | `zbedrockblock.admin` |
+
+For online players, `test` checks the same exemptions as the login listener. If an offline name matches the prefix, you'll see the kick preview with a note that the player's exemptions are unknown.
 
 **Tab-completion** is included.
 
