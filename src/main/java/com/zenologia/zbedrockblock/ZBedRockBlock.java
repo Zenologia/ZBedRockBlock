@@ -3,7 +3,13 @@ package com.zenologia.zbedrockblock;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.File;
+import java.io.IOException;
 
 public final class ZBedRockBlock extends JavaPlugin {
 
@@ -14,7 +20,7 @@ public final class ZBedRockBlock extends JavaPlugin {
     public void onEnable() {
         instance = this;
         saveDefaultConfig();
-        reloadLocalConfig();
+        cfg = readConfig(getConfig());
 
         Bukkit.getPluginManager().registerEvents(new LoginBlockListener(this), this);
 
@@ -33,18 +39,29 @@ public final class ZBedRockBlock extends JavaPlugin {
         getLogger().info("ZBedRockBlock disabled.");
     }
 
-    public void reloadLocalConfig() {
-        reloadConfig();
-        this.cfg = new Config(
-                getConfig().getBoolean("enabled", true),
-                getConfig().getBoolean("ignore-ops", true),
-                getConfig().getString("bedrock-prefix", "."),
-                getConfig().getString("kick-message", "<red>Bedrock accounts aren’t allowed on this server.</red>"),
-                getConfig().getBoolean("debug", false),
-                getConfig().getConfigurationSection("messages") == null ? null : getConfig().getConfigurationSection("messages").getValues(false)
+    public boolean reloadLocalConfig() {
+        // JavaPlugin.reloadConfig() falls back to defaults on a YAML error.
+        YamlConfiguration next = new YamlConfiguration();
+        try {
+            next.load(new File(getDataFolder(), "config.yml"));
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().warning("Keeping the previous settings. Could not load config.yml: " + e.getMessage());
+            return false;
+        }
+        cfg = readConfig(next);
+        return true;
+    }
+
+    private Config readConfig(ConfigurationSection config) {
+        var messages = config.getConfigurationSection("messages");
+        return new Config(
+                config.getBoolean("enabled", true),
+                config.getBoolean("ignore-ops", true),
+                config.getString("bedrock-prefix", ".").trim(),
+                config.getString("kick-message", "<red>Bedrock accounts aren’t allowed on this server.</red>"),
+                config.getBoolean("debug", false),
+                messages == null ? null : messages.getValues(false)
         );
-        // normalize once
-        if (this.cfg.prefix != null) this.cfg.prefix = this.cfg.prefix.trim();
     }
 
     public Config cfg() { return cfg; }
@@ -64,7 +81,7 @@ public final class ZBedRockBlock extends JavaPlugin {
     public static final class Config {
         public final boolean enabled;
         public final boolean ignoreOps;
-        public String prefix;
+        public final String prefix;
         public final String kickMessage;
         public final boolean debug;
         public final java.util.Map<String, Object> messages;

@@ -25,6 +25,7 @@ debug: false
 
 messages:
   reload-success: "&aZBedRockBlock config reloaded."
+  reload-failed: "&cCould not load config.yml. Previous settings kept."
   no-permission: "&cYou don't have permission."
   usage-test: "&cUsage: /zbedrockblock test <name>"
   test-header: "&7Kick preview (as seen by player/proxy):"

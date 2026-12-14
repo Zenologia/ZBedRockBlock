@@ -31,8 +31,11 @@ public final class Commands implements TabExecutor {
 
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "reload" -> {
-                plugin.reloadLocalConfig();
-                sender.sendMessage(color(plugin.msg("reload-success", "&aZBedRockBlock config reloaded.")));
+                if (plugin.reloadLocalConfig()) {
+                    sender.sendMessage(color(plugin.msg("reload-success", "&aZBedRockBlock config reloaded.")));
+                } else {
+                    sender.sendMessage(color(plugin.msg("reload-failed", "&cCould not load config.yml. Previous settings kept.")));
+                }
                 return true;
             }
             case "test" -> {

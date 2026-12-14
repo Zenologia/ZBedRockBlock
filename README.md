@@ -56,6 +56,7 @@ debug: false
 
 messages:
   reload-success: "&aZBedRockBlock config reloaded."
+  reload-failed: "&cCould not load config.yml. Previous settings kept."
   no-permission: "&cYou don't have permission."
   usage-test: "&cUsage: /zbedrockblock test <name>"
   test-header: "&7Kick preview (as seen by player/proxy):"
@@ -141,7 +142,7 @@ Then `/zbedrockblock reload`.
 ## Troubleshooting
 
 - **YAML error on reload:**  
-  Most often a quoting issue in `kick-message`. Keep the entire message in quotes if you use `<tags>` or `&` codes.
+  The previous settings stay in effect. Check the console for the error, fix `config.yml` and run `/zbedrockblock reload` again.
 
 - **Players looping in queue:**  
   The queue plugin isn’t configured to drop them on this kick reason. Add a **keyword** from your kick message to the queue plugin’s “kick reasons” list (or equivalent).
