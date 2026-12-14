@@ -88,7 +88,7 @@ messages:
 
 For online players, `test` checks the same exemptions as the login listener. If an offline name matches the prefix, you'll see the kick preview with a note that the player's exemptions are unknown.
 
-**Tab-completion** is included.
+Anyone can see the command name. Only admins get subcommand suggestions or can run `reload` and `test`. Other players see `messages.no-permission`.
 
 ---
 

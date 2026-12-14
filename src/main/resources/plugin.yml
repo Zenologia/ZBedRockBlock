@@ -8,7 +8,6 @@ commands:
   zbedrockblock:
     description: ZBedRockBlock admin commands
     usage: /<command> reload | test <name>
-    permission: zbedrockblock.admin
 permissions:
   zbedrockblock.bypass:
     description: Allows a player to bypass Bedrock blocking.
