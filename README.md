@@ -1,7 +1,7 @@
 # 🌐 ZBedRockBlock
 
-Blocks **Bedrock** players (identified by a **name prefix**) from joining a **backend Paper** server behind Velocity.  
-ZBedRockBlock checks the name Paper receives from the proxy. It doesn't need Floodgate.
+Blocks **Bedrock** players (identified by a **name prefix**) from joining a **Paper or Spigot** backend behind Velocity.  
+ZBedRockBlock checks the name the backend receives from the proxy. It doesn't need Floodgate.
 
 ## What it does (and doesn’t) do
 
@@ -16,12 +16,14 @@ ZBedRockBlock checks the name Paper receives from the proxy. It doesn't need Flo
 
 ## Requirements
 
-| Paper | Java |
+| Paper or Spigot | Java |
 |---|---|
 | 1.21.x | 21 |
 | 26.1.1, 26.1.2, 26.2, 26.3 | 25 |
 
 ---
+
+Paper sends the formatted kick message directly. On Spigot, kicks and player previews use Minecraft color and style codes. Interactive MiniMessage tags such as hover and click events won’t carry over.
 
 ## Optional dependencies
 - LuckPerms (or any permissions plugin)
@@ -30,13 +32,13 @@ ZBedRockBlock checks the name Paper receives from the proxy. It doesn't need Flo
 
 ## Installation
 
-1. Place the JAR into the backend server’s `plugins/` folder.
+1. Place the JAR in the backend server’s `plugins/` folder. If you build from source, run `mvn package` and use the JAR without `original-` in its name. The `original-` JAR lacks the message libraries Spigot needs.
 2. Start the server once to generate `plugins/ZBedRockBlock/config.yml`.
 3. Edit `config.yml` (see below), then `/zbedrockblock reload`.
 
 > **Backend requirements:**  
 > - Server is **behind Velocity** and typically **offline mode**.  
-> - Make sure Paper is proxy-aware (standard Velocity modern forwarding setup).
+> - Match Velocity’s forwarding mode to your backend. Use modern forwarding with Paper.
 
 ---
 
@@ -124,7 +126,7 @@ Example approach:
 
 ## Compatibility
 
-- **Paper:** The same JAR runs on the versions listed under [Requirements](#requirements).
+- **Paper and Spigot:** The same JAR runs on the versions listed under [Requirements](#requirements).
 - **Velocity:** Install ZBedRockBlock on the backend. The proxy doesn't need a companion plugin.
 
 ---

@@ -5,9 +5,10 @@
   <artifactId>ZBedRockBlock</artifactId>
   <version>1.0.1</version>
   <name>ZBedRockBlock</name>
-  <description>Blocks Bedrock-prefixed accounts from joining a backend Paper server.</description>
+  <description>Blocks Bedrock-prefixed accounts from joining a backend Paper or Spigot server.</description>
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
+    <adventure.version>4.17.0</adventure.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
 
@@ -19,17 +20,26 @@
   </repositories>
 
   <dependencies>
+    <!-- Spigot needs these at runtime. Paper supplies its own Adventure classes. -->
+    <dependency>
+      <groupId>net.kyori</groupId>
+      <artifactId>adventure-text-minimessage</artifactId>
+      <version>${adventure.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>net.kyori</groupId>
+      <artifactId>adventure-text-serializer-legacy</artifactId>
+      <version>${adventure.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>net.kyori</groupId>
+      <artifactId>adventure-text-serializer-plain</artifactId>
+      <version>${adventure.version}</version>
+    </dependency>
     <dependency>
       <groupId>io.papermc.paper</groupId>
       <artifactId>paper-api</artifactId>
       <version>1.21-R0.1-SNAPSHOT</version>
-      <scope>provided</scope>
-    </dependency>
-    <!-- MiniMessage support (Paper provides Adventure at runtime) -->
-    <dependency>
-      <groupId>net.kyori</groupId>
-      <artifactId>adventure-text-minimessage</artifactId>
-      <version>4.17.0</version>
       <scope>provided</scope>
     </dependency>
   </dependencies>
@@ -41,5 +51,28 @@
         <filtering>false</filtering>
       </resource>
     </resources>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.6.1</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>shade</goal>
+            </goals>
+            <configuration>
+              <createDependencyReducedPom>false</createDependencyReducedPom>
+              <artifactSet>
+                <includes>
+                  <include>net.kyori:*</include>
+                </includes>
+              </artifactSet>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
   </build>
 </project>
