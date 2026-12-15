@@ -1,5 +1,6 @@
 package com.zenologia.zbedrockblock;
 
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import org.bukkit.ChatColor;
 import org.bukkit.command.*;
@@ -58,8 +59,12 @@ public final class Commands implements TabExecutor {
                 if (decision != LoginBlockListener.Decision.ALLOWED) {
                     Component preview = plugin.parse(cfg.kickMessage);
                     sender.sendMessage(color(plugin.msg("test-header", "&7Kick preview (as seen by player/proxy):")));
-                    if (sender instanceof Player p) p.sendMessage(preview);
-                    else sender.sendMessage(color("&f" + ChatColor.stripColor(ComponentToPlain.toPlain(preview))));
+                    if (sender instanceof Player player) {
+                        if (player instanceof Audience) player.sendMessage(preview);
+                        else player.sendMessage(MessageParser.toLegacy(preview));
+                    } else {
+                        sender.sendMessage(color("&f" + ChatColor.stripColor(ComponentToPlain.toPlain(preview))));
+                    }
                 }
                 return true;
             }

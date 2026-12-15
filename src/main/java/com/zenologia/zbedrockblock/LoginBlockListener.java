@@ -1,5 +1,6 @@
 package com.zenologia.zbedrockblock;
 
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -8,6 +9,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerLoginEvent;
 
 import java.util.Locale;
+import java.util.logging.Level;
 
 public final class LoginBlockListener implements Listener {
 
@@ -39,8 +41,18 @@ public final class LoginBlockListener implements Listener {
         plugin.debug("Check " + player.getName() + " vs prefix '" + cfg.prefix + "': " + decision);
 
         if (decision == Decision.BLOCKED) {
-            Component msg = plugin.parse(cfg.kickMessage);
-            event.disallow(PlayerLoginEvent.Result.KICK_OTHER, msg);
+            try {
+                Component msg = plugin.parse(cfg.kickMessage);
+                if (player instanceof Audience) {
+                    event.disallow(PlayerLoginEvent.Result.KICK_OTHER, msg);
+                } else {
+                    event.disallow(PlayerLoginEvent.Result.KICK_OTHER, MessageParser.toLegacy(msg));
+                }
+            } catch (RuntimeException | LinkageError ex) {
+                // A formatting failure must never turn a refusal into a successful login.
+                event.disallow(PlayerLoginEvent.Result.KICK_OTHER, cfg.kickMessage);
+                plugin.getLogger().log(Level.WARNING, "Could not format the kick message, using the configured text.", ex);
+            }
         }
     }
 }

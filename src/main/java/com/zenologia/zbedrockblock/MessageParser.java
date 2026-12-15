@@ -12,7 +12,14 @@ final class MessageParser {
     private static final Pattern LEGACY_AMP = Pattern.compile(LEGACY_CODE, Pattern.CASE_INSENSITIVE);
     private static final Pattern TAG_OR_CODE = Pattern.compile("<[^>]+>|" + LEGACY_CODE, Pattern.CASE_INSENSITIVE);
 
+    private static final LegacyComponentSerializer SPIGOT = LegacyComponentSerializer.builder()
+            .character('§').hexColors().useUnusualXRepeatedCharacterHexFormat().build();
+
     private MessageParser() {}
+
+    static String toLegacy(Component message) {
+        return SPIGOT.serialize(message);
+    }
 
     static Component parse(String raw) {
         if (raw == null || raw.isEmpty()) return Component.empty();
